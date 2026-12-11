@@ -154,3 +154,8 @@
     color: var(--color-foreground);
   }
 }
+
+html:has([data-transparent]),
+html:has([data-transparent]) body {
+  background: transparent;
+}
