@@ -78,6 +78,7 @@
   --tour-highlight: oklch(0.62 0.26 29);
   --tour-foreground: oklch(1 0 0);
   --tour-button-foreground: oklch(0 0 0);
+  --tour-overlay: oklch(0 0 0);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);
@@ -176,15 +177,17 @@ html:has([data-transparent]) body {
   text-decoration: none;
 }
 .tour-box .tour-previous {
-  border: 1px solid color-mix(in oklch, var(--tour-foreground) 30%, transparent);
-  color: var(--tour-foreground);
+  border: 1px solid color-mix(in oklch, var(--tour-button-background, var(--tour-foreground)) 30%, transparent);
+  color: var(--tour-button-background, var(--tour-foreground));
   font-weight: 400;
 }
 .tour-box .tour-next {
-  background: var(--tour-foreground);
+  background: var(--tour-button-background, var(--tour-foreground));
   color: var(--tour-button-foreground);
   font-weight: 500;
 }
+.tour-box .tour-dot { background: color-mix(in oklch, var(--tour-button-background, var(--tour-foreground)) 30%, transparent); }
+.tour-box .tour-dot[data-active="true"] { background: var(--tour-button-background, var(--tour-foreground)); }
 .tour-box button:disabled { opacity: 0.3; }
 .tour-highlight { border: 3px solid var(--tour-highlight); }
 .tour-editor-canvas { background: repeating-linear-gradient(45deg, var(--muted) 0 12px, var(--border) 12px 24px); }

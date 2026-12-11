@@ -1,7 +1,8 @@
-import { clamp, frameStyle, type Step } from "@/lib/tour";
-import type { PointerEventHandler } from "react";
+import { clamp, contrastColor, DEFAULT_TOUR_STYLE, frameStyle, isHexColor, type Step, type TourStyle } from "@/lib/tour";
+import type { CSSProperties, PointerEventHandler } from "react";
 import { Move, Scaling } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { TourDescription } from "@/components/TourDescription";
 
 const pos: Record<string, string> = {
   "top-left": "top-4 left-4",
@@ -12,26 +13,32 @@ const pos: Record<string, string> = {
 };
 
 export function TourBox({
-  step, index, total, opacity, onPrev, onNext, stepHref, absolute = true, onMoveStart, onResizeStart,
+  step, index, total, opacity, appearance, onPrev, onNext, stepHref, absolute = true, onMoveStart, onResizeStart,
 }: {
-  step: Step; index: number; total: number; opacity: number;
+  step: Step; index: number; total: number; opacity: number; appearance: TourStyle | null;
   onPrev?: () => void; onNext?: () => void; absolute?: boolean;
   stepHref?: (index: number) => string;
   onMoveStart?: PointerEventHandler<HTMLButtonElement>;
   onResizeStart?: PointerEventHandler<HTMLButtonElement>;
 }) {
+  const colors = appearance ? {
+    "--tour-background": isHexColor(appearance.backgroundColor) ? appearance.backgroundColor : DEFAULT_TOUR_STYLE.backgroundColor,
+    "--tour-foreground": isHexColor(appearance.fontColor) ? appearance.fontColor : DEFAULT_TOUR_STYLE.fontColor,
+    "--tour-button-background": isHexColor(appearance.buttonColor) ? appearance.buttonColor : DEFAULT_TOUR_STYLE.buttonColor,
+    "--tour-button-foreground": contrastColor(appearance.buttonColor),
+  } as CSSProperties : undefined;
   return (
     <div
       className={`${absolute ? `absolute ${step.frame ? "" : pos[step.position] ?? pos["top-left"]}` : ""} tour-box z-10 flex w-[min(340px,calc(100%-2rem))] flex-col rounded-xl border border-tour-foreground/20 p-4 text-tour-foreground shadow-xl backdrop-blur-sm`}
-      style={{ backgroundColor: `color-mix(in oklch, var(--tour-background) ${opacity}%, transparent)`, ...(step.frame ? frameStyle(step.frame) : {}) }}
+      style={{ ...colors, backgroundColor: `color-mix(in oklch, var(--tour-background) ${opacity}%, transparent)`, ...(step.frame ? frameStyle(step.frame) : {}) }}
     >
       {onMoveStart && <Button variant="ghost" size="icon" aria-label="Move step box" title="Move step box" className="absolute right-1 top-1 touch-none cursor-move" onPointerDown={onMoveStart}><Move /></Button>}
       <div className="mb-1 text-xs font-medium uppercase tracking-wider text-tour-foreground/60">
         Step {index + 1} of {total}
       </div>
       <div className="min-h-0 flex-1 overflow-auto break-words">
-      <h2 className="text-lg font-semibold leading-tight" style={step.titleSize ? { fontSize: clamp(step.titleSize, 10, 64) } : undefined}>{step.title}</h2>
-      <p className="mt-2 whitespace-pre-line text-sm text-tour-foreground/85" style={step.textSize ? { fontSize: clamp(step.textSize, 10, 64) } : undefined}>{step.text}</p>
+        <h2 className="text-lg font-semibold leading-tight" style={step.titleSize ? { fontSize: clamp(step.titleSize, 10, 64) } : undefined}>{step.title}</h2>
+        <TourDescription text={step.text} size={step.textSize ?? null} />
       </div>
       <div className="mt-4 flex shrink-0 items-center justify-between gap-2">
         {stepHref ? (
@@ -41,9 +48,9 @@ export function TourBox({
         <div className="flex flex-wrap justify-center gap-1">
           {Array.from({ length: total }, (_, i) => (
             stepHref ? <a key={i} href={stepHref(i)} target="_self" aria-label={`Go to step ${i + 1}`}
-              aria-current={i === index ? "step" : undefined}
-              className={`h-1.5 w-1.5 rounded-full ${i === index ? "bg-tour-foreground" : "bg-tour-foreground/30"}`} /> :
-              <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === index ? "bg-tour-foreground" : "bg-tour-foreground/30"}`} />
+              aria-current={i === index ? "step" : undefined} data-active={i === index}
+              className="tour-dot h-1.5 w-1.5 rounded-full" /> :
+              <span key={i} data-active={i === index} className="tour-dot h-1.5 w-1.5 rounded-full" />
           ))}
         </div>
         {stepHref ? (

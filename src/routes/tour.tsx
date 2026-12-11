@@ -3,6 +3,7 @@ import { z } from "zod";
 import { decodeTour, getTourStepIndex, tourStepHref } from "@/lib/tour";
 import { TourBox } from "@/components/TourBox";
 import { TourHighlights } from "@/components/TourHighlights";
+import { TourArrows } from "@/components/TourArrows";
 
 export const tourSearchSchema = z.object({ d: z.string().optional(), step: z.number().default(1).catch(1) });
 
@@ -33,8 +34,9 @@ function TourPage() {
   if (!step) return null;
   return (
     <div data-transparent className="relative h-screen w-screen overflow-hidden">
-      <TourHighlights highlights={step.highlights ?? []} />
-      <TourBox step={step} index={i} total={tour.steps.length} opacity={tour.opacity}
+      <TourHighlights highlights={step.highlights ?? []} overlayColor={tour.style?.overlayColor ?? null} overlayOpacity={tour.style?.overlayOpacity ?? 0} />
+      <TourArrows arrows={step.arrows ?? []} />
+      <TourBox step={step} index={i} total={tour.steps.length} opacity={tour.opacity} appearance={tour.style ?? null}
         stepHref={(index) => tourStepHref(d ?? "", index + 1)} />
     </div>
   );
