@@ -9,6 +9,15 @@ export interface Tour {
   opacity: number; // box background opacity 0-100
 }
 
+// URL steps are one-based; the shared box uses a zero-based index.
+export function getTourStepIndex(step: number, total: number): number {
+  return Math.max(0, Math.min(total - 1, Number.isFinite(step) ? Math.trunc(step) - 1 : 0));
+}
+
+export function tourStepHref(data: string, step: number): string {
+  return `/tour?${new URLSearchParams({ d: data, step: String(step) })}`;
+}
+
 export function encodeTour(t: Tour): string {
   const bytes = new TextEncoder().encode(JSON.stringify(t));
   let bin = "";

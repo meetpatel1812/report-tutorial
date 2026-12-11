@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Tour content lives in the link itself (encoded `d` search param on /tour), no backend; /tour page must keep a transparent background for Power BI HTML viewer overlays.
+- Render /tour navigation as native anchors with a one-based step search parameter, not client state, so embedded tours work when JavaScript is blocked; keep interactive callbacks only for the builder preview.

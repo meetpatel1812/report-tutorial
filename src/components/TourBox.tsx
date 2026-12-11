@@ -1,4 +1,5 @@
 import type { Step } from "@/lib/tour";
+import { Button } from "@/components/ui/button";
 
 const pos: Record<string, string> = {
   "top-left": "top-4 left-4",
@@ -9,35 +10,39 @@ const pos: Record<string, string> = {
 };
 
 export function TourBox({
-  step, index, total, opacity, onPrev, onNext, absolute = true,
+  step, index, total, opacity, onPrev, onNext, stepHref, absolute = true,
 }: {
   step: Step; index: number; total: number; opacity: number;
-  onPrev: () => void; onNext: () => void; absolute?: boolean;
+  onPrev?: () => void; onNext?: () => void; absolute?: boolean;
+  stepHref?: (index: number) => string;
 }) {
   return (
     <div
-      className={`${absolute ? `absolute ${pos[step.position] ?? pos["top-left"]}` : ""} w-[min(340px,calc(100%-2rem))] rounded-xl border border-white/20 p-4 text-white shadow-xl backdrop-blur-sm`}
-      style={{ backgroundColor: `oklch(0.22 0.03 260 / ${opacity / 100})` }}
+      className={`${absolute ? `absolute ${pos[step.position] ?? pos["top-left"]}` : ""} tour-box w-[min(340px,calc(100%-2rem))] rounded-xl border border-tour-foreground/20 p-4 text-tour-foreground shadow-xl backdrop-blur-sm`}
+      style={{ backgroundColor: `color-mix(in oklch, var(--tour-background) ${opacity}%, transparent)` }}
     >
-      <div className="mb-1 text-xs font-medium uppercase tracking-wider text-white/60">
+      <div className="mb-1 text-xs font-medium uppercase tracking-wider text-tour-foreground/60">
         Step {index + 1} of {total}
       </div>
       <h2 className="text-lg font-semibold leading-tight">{step.title}</h2>
-      <p className="mt-2 whitespace-pre-line text-sm text-white/85">{step.text}</p>
+      <p className="mt-2 whitespace-pre-line text-sm text-tour-foreground/85">{step.text}</p>
       <div className="mt-4 flex items-center justify-between gap-2">
-        <button onClick={onPrev} disabled={index === 0}
-          className="rounded-md border border-white/30 px-3 py-1.5 text-sm disabled:opacity-30">
-          Previous
-        </button>
-        <div className="flex gap-1">
+        {stepHref ? (
+          index === 0 ? <span aria-disabled="true" className="tour-previous opacity-30">Previous</span> :
+            <Button asChild variant="link" className="tour-previous"><a href={stepHref(index - 1)} target="_self">Previous</a></Button>
+        ) : <Button onClick={onPrev} disabled={index === 0} variant="link" className="tour-previous">Previous</Button>}
+        <div className="flex flex-wrap justify-center gap-1">
           {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === index ? "bg-white" : "bg-white/30"}`} />
+            stepHref ? <a key={i} href={stepHref(i)} target="_self" aria-label={`Go to step ${i + 1}`}
+              aria-current={i === index ? "step" : undefined}
+              className={`h-1.5 w-1.5 rounded-full ${i === index ? "bg-tour-foreground" : "bg-tour-foreground/30"}`} /> :
+              <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === index ? "bg-tour-foreground" : "bg-tour-foreground/30"}`} />
           ))}
         </div>
-        <button onClick={onNext} disabled={index === total - 1}
-          className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-black disabled:opacity-30">
-          Next
-        </button>
+        {stepHref ? (
+          index === total - 1 ? <span aria-disabled="true" className="tour-next opacity-30">Next</span> :
+            <Button asChild variant="link" className="tour-next"><a href={stepHref(index + 1)} target="_self">Next</a></Button>
+        ) : <Button onClick={onNext} disabled={index === total - 1} variant="link" className="tour-next">Next</Button>}
       </div>
     </div>
   );
