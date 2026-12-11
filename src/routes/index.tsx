@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { encodeTour, type Position, type Step } from "@/lib/tour";
-import { TourBox } from "@/components/TourBox";
+import { clamp, encodeTour, normalizeFrame, type Position, type Step } from "@/lib/tour";
+import { TourEditor } from "@/components/TourEditor";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -55,25 +56,33 @@ function Builder() {
             <div key={i} className="space-y-2 rounded-lg border bg-card p-4" onFocus={() => setCur(i)}>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium">Step {i + 1}</span>
-                <button className="text-xs text-destructive disabled:opacity-40" disabled={steps.length === 1}
+                <Button variant="ghost" size="sm" className="text-xs text-destructive disabled:opacity-40" disabled={steps.length === 1}
                   onClick={() => { setSteps((x) => x.filter((_, j) => j !== i)); setCur(0); }}>
                   Remove
-                </button>
+                </Button>
               </div>
               <input aria-label={`Step ${i + 1} title`} className="w-full rounded-md border px-3 py-2 text-sm"
                 value={s.title} onChange={(e) => update(i, { title: e.target.value })} placeholder="Title" />
               <textarea aria-label={`Step ${i + 1} text`} className="w-full rounded-md border px-3 py-2 text-sm" rows={3}
                 value={s.text} onChange={(e) => update(i, { text: e.target.value })} placeholder="What is this visual about?" />
               <select aria-label={`Step ${i + 1} position`} className="w-full rounded-md border px-3 py-2 text-sm"
-                value={s.position} onChange={(e) => update(i, { position: e.target.value as Position })}>
+                value={s.position} onChange={(e) => { const { frame: _frame, ...rest } = s; setSteps((all) => all.map((item, j) => j === i ? { ...rest, position: e.target.value as Position } : item)); }}>
                 {positions.map((p) => <option key={p.v} value={p.v}>{p.l}</option>)}
               </select>
+              <div className="grid grid-cols-2 gap-2">
+                {([ ["Title size", "titleSize", s.titleSize ?? 18], ["Text size", "textSize", s.textSize ?? 14] ] as const).map(([label, key, value]) => <label key={key} className="text-xs text-muted-foreground">{label} (px)
+                  <input type="number" min={10} max={64} aria-label={`Step ${i + 1} ${label.toLowerCase()}`} className="mt-1 w-full rounded-md border px-3 py-2 text-sm text-foreground" value={value} onChange={(e) => update(i, { [key]: clamp(Number(e.target.value), 10, 64) })} />
+                </label>)}
+              </div>
+              {s.frame && <div className="grid grid-cols-2 gap-2">{(["x", "y", "width", "height"] as const).map((key) => <label key={key} className="text-xs capitalize text-muted-foreground">{key} (%)
+                <input type="number" min={0} max={100} step={1} aria-label={`Step ${i + 1} ${key}`} className="mt-1 w-full rounded-md border px-3 py-2 text-sm text-foreground" value={Math.round(s.frame?.[key] ?? 0)} onChange={(e) => { if (s.frame) update(i, { frame: normalizeFrame({ ...s.frame, [key]: Number(e.target.value) }) }); }} />
+              </label>)}</div>}
             </div>
           ))}
-          <button className="w-full rounded-md border border-dashed py-2 text-sm"
+          <Button variant="outline" className="w-full border-dashed"
             onClick={() => { setSteps((s) => [...s, { title: "New step", text: "", position: "top-left" }]); setCur(steps.length); }}>
             + Add step
-          </button>
+          </Button>
           <label className="block text-sm">
             Box see-through level: {100 - opacity}%
             <input type="range" min={10} max={100} value={opacity} className="w-full"
@@ -82,24 +91,16 @@ function Builder() {
           <div className="space-y-2 rounded-lg border bg-muted p-4">
             <div className="text-sm font-medium">Link for the HTML viewer</div>
             <textarea readOnly rows={3} value={link} className="w-full rounded-md border bg-background px-3 py-2 text-xs" />
-            <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
+            <Button
               onClick={() => { void navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
               {copied ? "Copied!" : "Copy link"}
-            </button>
+            </Button>
             <p className="text-xs text-muted-foreground">Publish the app first so the link works inside Power BI.</p>
           </div>
         </div>
-        <div>
-          <div className="mb-2 text-sm text-muted-foreground">Preview (the striped area stands for your report)</div>
-          <div className="relative h-[520px] overflow-hidden rounded-lg border"
-            style={{ backgroundImage: "repeating-linear-gradient(45deg, oklch(0.95 0.01 250) 0 12px, oklch(0.9 0.02 250) 12px 24px)" }}>
-            {preview && (
-              <TourBox step={preview} index={Math.min(cur, steps.length - 1)} total={steps.length} opacity={opacity}
-                onPrev={() => setCur((v) => Math.max(0, v - 1))}
-                onNext={() => setCur((v) => Math.min(steps.length - 1, v + 1))} />
-            )}
-          </div>
-        </div>
+        {preview && <TourEditor key={cur} step={preview} index={Math.min(cur, steps.length - 1)} total={steps.length} opacity={opacity}
+          update={(patch) => update(Math.min(cur, steps.length - 1), patch)}
+          onPrev={() => setCur((v) => Math.max(0, v - 1))} onNext={() => setCur((v) => Math.min(steps.length - 1, v + 1))} />}
       </div>
     </div>
   );

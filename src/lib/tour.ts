@@ -3,6 +3,23 @@ export interface Step {
   title: string;
   text: string;
   position: Position;
+  frame?: Frame;
+  titleSize?: number;
+  textSize?: number;
+  highlights?: Frame[];
+}
+export interface Frame { x: number; y: number; width: number; height: number }
+export function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, Number.isFinite(value) ? value : min));
+}
+export function normalizeFrame(frame: Frame): Frame {
+  const width = clamp(frame.width, 1, 100);
+  const height = clamp(frame.height, 1, 100);
+  return { x: clamp(frame.x, 0, 100 - width), y: clamp(frame.y, 0, 100 - height), width, height };
+}
+export function frameStyle(frame: Frame) {
+  const f = normalizeFrame(frame);
+  return { left: `${f.x}%`, top: `${f.y}%`, width: `${f.width}%`, height: `${f.height}%` };
 }
 export interface Tour {
   steps: Step[];

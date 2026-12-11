@@ -75,6 +75,7 @@
 
 :root {
   --tour-background: oklch(0.22 0.03 260);
+  --tour-highlight: oklch(0.62 0.26 29);
   --tour-foreground: oklch(1 0 0);
   --tour-button-foreground: oklch(0 0 0);
   --radius: 0.625rem;
@@ -185,3 +186,7 @@ html:has([data-transparent]) body {
   font-weight: 500;
 }
 .tour-box button:disabled { opacity: 0.3; }
+.tour-highlight { border: 3px solid var(--tour-highlight); }
+.tour-editor-canvas { background: repeating-linear-gradient(45deg, var(--muted) 0 12px, var(--border) 12px 24px); }
+.tour-editor-canvas[data-drawing="true"] { cursor: crosshair; }
+.tour-editor-canvas[data-drawing="true"] .tour-box { pointer-events: none; }

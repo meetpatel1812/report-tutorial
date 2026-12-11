@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { decodeTour, getTourStepIndex, tourStepHref } from "@/lib/tour";
 import { TourBox } from "@/components/TourBox";
+import { TourHighlights } from "@/components/TourHighlights";
 
 export const tourSearchSchema = z.object({ d: z.string().optional(), step: z.number().default(1).catch(1) });
 
@@ -32,6 +33,7 @@ function TourPage() {
   if (!step) return null;
   return (
     <div data-transparent className="relative h-screen w-screen overflow-hidden">
+      <TourHighlights highlights={step.highlights ?? []} />
       <TourBox step={step} index={i} total={tour.steps.length} opacity={tour.opacity}
         stepHref={(index) => tourStepHref(d ?? "", index + 1)} />
     </div>
