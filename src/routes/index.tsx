@@ -5,6 +5,7 @@ import { TourEditor } from "@/components/TourEditor";
 import { DescriptionEditor } from "@/components/DescriptionEditor";
 import { ColorField } from "@/components/ColorField";
 import { Button } from "@/components/ui/button";
+import { Check, Copy, ImagePlus, Layers, Palette, Plus, Share2, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -40,6 +41,7 @@ function Builder() {
   const [copied, setCopied] = useState(false);
   const [reportImage, setReportImage] = useState<string | null>(null);
   const [reportImageName, setReportImageName] = useState("");
+  const [panel, setPanel] = useState<"steps" | "appearance" | "share">("steps");
   useEffect(() => setOrigin(window.location.origin), []);
   useEffect(() => () => { if (reportImage) URL.revokeObjectURL(reportImage); }, [reportImage]);
 
@@ -51,18 +53,56 @@ function Builder() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b px-6 py-4">
-        <h1 className="text-xl font-semibold">Report Tour Builder</h1>
-        <p className="text-sm text-muted-foreground">
-          Write your steps, copy the link, and paste it into the HTML viewer visual in Power BI.
-        </p>
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b bg-card px-6 py-4">
+        <div className="flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Layers className="size-5" /></div><div>
+        <h1 className="text-lg font-semibold">Report Tour Builder</h1>
+        <p className="text-xs text-muted-foreground">Power BI · Tour workspace</p>
+        </div></div>
+        <Button onClick={() => setPanel("share")}><Share2 className="size-4" />Share tour</Button>
       </header>
-      <div className="grid gap-6 p-6 lg:grid-cols-[440px_1fr]">
-        <div className="space-y-4">
-          <div className="space-y-3 rounded-lg border bg-card p-4">
+      <div className="grid min-h-[calc(100vh-81px)] lg:grid-cols-[340px_minmax(0,1fr)]">
+        <aside className="min-w-0 border-b bg-card lg:border-b-0 lg:border-r">
+          <div role="tablist" aria-label="Tour settings" className="flex gap-1 border-b px-3 py-3">
+            {([{ value: "steps", label: "Steps", icon: Layers }, { value: "appearance", label: "Appearance", icon: Palette }, { value: "share", label: "Share", icon: Share2 }] as const).map(({ value, label, icon: Icon }) => <Button key={value} role="tab" aria-selected={panel === value} variant={panel === value ? "secondary" : "ghost"} size="sm" className="flex-1" onClick={() => setPanel(value)}><Icon className="size-4" />{label}</Button>)}
+          </div>
+          {panel === "steps" && <>
+          <div className="builder-section space-y-3">
+            <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Tour steps</h2><span className="text-xs text-muted-foreground">{steps.length} steps</span></div>
+            <div className="space-y-1">{steps.map((s, i) => <Button key={i} variant={cur === i ? "secondary" : "ghost"} className="h-auto w-full justify-start gap-3 py-2.5" onClick={() => setCur(i)}><span className="flex size-6 shrink-0 items-center justify-center rounded border border-border text-xs">{i + 1}</span><span className="truncate">{s.title || "Untitled step"}</span></Button>)}</div>
+            <Button variant="outline" className="w-full" onClick={() => { setSteps((s) => [...s, { title: "New step", text: "", position: "top-left" }]); setCur(steps.length); }}><Plus className="size-4" />Add step</Button>
+          </div>
+          {steps.map((s, i) => cur === i && (
+            <div key={i} className="builder-section space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold">Step {i + 1} details</h2>
+                <Button variant="ghost" size="icon" title="Remove step" aria-label={`Remove step ${i + 1}`} className="size-8 text-destructive disabled:opacity-40" disabled={steps.length === 1}
+                  onClick={() => { setSteps((x) => x.filter((_, j) => j !== i)); setCur(Math.max(0, i - 1)); }}><Trash2 className="size-4" /></Button>
+              </div>
+              <label className="block"><span className="builder-label">Title</span>
+              <input aria-label={`Step ${i + 1} title`} className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground"
+                value={s.title} onChange={(e) => update(i, { title: e.target.value })} placeholder="Title" /></label>
+              <DescriptionEditor index={i} value={s.text} onChange={(text) => update(i, { text })} />
+              <label className="block"><span className="builder-label">Position</span>
+              <select aria-label={`Step ${i + 1} position`} className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground"
+                value={s.position} onChange={(e) => { const { frame: _frame, ...rest } = s; setSteps((all) => all.map((item, j) => j === i ? { ...rest, position: e.target.value as Position } : item)); }}>
+                {positions.map((p) => <option key={p.v} value={p.v}>{p.l}</option>)}
+              </select></label>
+              <div className="grid grid-cols-2 gap-3">
+                {([ ["Title size", "titleSize", s.titleSize ?? 18], ["Text size", "textSize", s.textSize ?? 14] ] as const).map(([label, key, value]) => <label key={key} className="text-xs font-medium text-muted-foreground">{label} (px)
+                  <input type="number" min={10} max={64} aria-label={`Step ${i + 1} ${label.toLowerCase()}`} className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground" value={value} onChange={(e) => update(i, { [key]: clamp(Number(e.target.value), 10, 64) })} />
+                </label>)}
+              </div>
+              {s.frame && <div className="grid grid-cols-2 gap-3">{(["x", "y", "width", "height"] as const).map((key) => <label key={key} className="text-xs capitalize text-muted-foreground">{key} (%)
+                <input type="number" min={0} max={100} step={1} aria-label={`Step ${i + 1} ${key}`} className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground" value={Math.round(s.frame?.[key] ?? 0)} onChange={(e) => { if (s.frame) update(i, { frame: normalizeFrame({ ...s.frame, [key]: Number(e.target.value) }) }); }} />
+              </label>)}</div>}
+            </div>
+          ))}
+          </>}
+          {panel === "appearance" && <>
+          <div className="builder-section space-y-3">
             <div>
-              <div className="text-sm font-medium">Temporary report image</div>
-              <p className="mt-1 text-xs text-muted-foreground">Upload a screenshot to align your drawings. It stays in this builder and is never added to the tour link.</p>
+              <div className="flex items-center gap-2 text-sm font-semibold"><ImagePlus className="size-4" />Report screenshot</div>
+              <p className="mt-1 text-xs text-muted-foreground">Temporary · Builder only</p>
             </div>
             <input type="file" accept="image/*" aria-label="Upload report image" className="w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-2 file:text-primary-foreground"
               onChange={(event) => {
@@ -77,39 +117,8 @@ function Builder() {
             </div>}
           </div>
 
-          {steps.map((s, i) => (
-            <div key={i} className="space-y-2 rounded-lg border bg-card p-4" onFocus={() => setCur(i)}>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Step {i + 1}</span>
-                <Button variant="ghost" size="sm" className="text-xs text-destructive disabled:opacity-40" disabled={steps.length === 1}
-                  onClick={() => { setSteps((x) => x.filter((_, j) => j !== i)); setCur(0); }}>
-                  Remove
-                </Button>
-              </div>
-              <input aria-label={`Step ${i + 1} title`} className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground"
-                value={s.title} onChange={(e) => update(i, { title: e.target.value })} placeholder="Title" />
-              <DescriptionEditor index={i} value={s.text} onChange={(text) => update(i, { text })} />
-              <select aria-label={`Step ${i + 1} position`} className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground"
-                value={s.position} onChange={(e) => { const { frame: _frame, ...rest } = s; setSteps((all) => all.map((item, j) => j === i ? { ...rest, position: e.target.value as Position } : item)); }}>
-                {positions.map((p) => <option key={p.v} value={p.v}>{p.l}</option>)}
-              </select>
-              <div className="grid grid-cols-2 gap-2">
-                {([ ["Title size", "titleSize", s.titleSize ?? 18], ["Text size", "textSize", s.textSize ?? 14] ] as const).map(([label, key, value]) => <label key={key} className="text-xs text-muted-foreground">{label} (px)
-                  <input type="number" min={10} max={64} aria-label={`Step ${i + 1} ${label.toLowerCase()}`} className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground" value={value} onChange={(e) => update(i, { [key]: clamp(Number(e.target.value), 10, 64) })} />
-                </label>)}
-              </div>
-              {s.frame && <div className="grid grid-cols-2 gap-2">{(["x", "y", "width", "height"] as const).map((key) => <label key={key} className="text-xs capitalize text-muted-foreground">{key} (%)
-                <input type="number" min={0} max={100} step={1} aria-label={`Step ${i + 1} ${key}`} className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground" value={Math.round(s.frame?.[key] ?? 0)} onChange={(e) => { if (s.frame) update(i, { frame: normalizeFrame({ ...s.frame, [key]: Number(e.target.value) }) }); }} />
-              </label>)}</div>}
-            </div>
-          ))}
-          <Button variant="outline" className="w-full border-dashed"
-            onClick={() => { setSteps((s) => [...s, { title: "New step", text: "", position: "top-left" }]); setCur(steps.length); }}>
-            + Add step
-          </Button>
-
-          <div className="space-y-4 rounded-lg border bg-card p-4">
-            <div className="text-sm font-medium">Tour colors</div>
+          <div className="builder-section space-y-4">
+            <div className="text-sm font-semibold">Tour appearance</div>
             <ColorField label="Font color" value={style.fontColor} onChange={(fontColor) => updateStyle({ fontColor })} />
             <ColorField label="Box background color" value={style.backgroundColor} onChange={(backgroundColor) => updateStyle({ backgroundColor })} />
             <ColorField label="Button color" value={style.buttonColor} onChange={(buttonColor) => updateStyle({ buttonColor })} />
@@ -120,10 +129,9 @@ function Builder() {
             </label>
           </div>
 
-          <div className="space-y-4 rounded-lg border bg-card p-4">
+          <div className="builder-section space-y-4">
             <div>
               <div className="text-sm font-medium">Highlight overlay</div>
-              <p className="mt-1 text-xs text-muted-foreground">Dims the report while keeping the inside of each red box fully transparent.</p>
             </div>
             <ColorField label="Overlay color" value={style.overlayColor} onChange={(overlayColor) => updateStyle({ overlayColor })} />
             <label className="block text-sm">
@@ -132,21 +140,25 @@ function Builder() {
                 onChange={(e) => updateStyle({ overlayOpacity: Number(e.target.value) })} />
             </label>
           </div>
-
-          <div className="space-y-2 rounded-lg border bg-muted p-4">
-            <div className="text-sm font-medium">Link for the HTML viewer</div>
+          </>}
+          {panel === "share" && <div className="builder-section space-y-4">
+            <div className="text-sm font-semibold">Link for the HTML viewer</div>
             <textarea aria-label="Tour link" readOnly rows={3} value={link} className="w-full rounded-md border bg-background px-3 py-2 text-xs" />
-            <Button
-              onClick={() => { void navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+            <Button className="w-full"
+              onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { setCopied(false); } }}>
+              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
               {copied ? "Copied!" : "Copy link"}
             </Button>
             <p className="text-xs text-muted-foreground">Publish the app first so the link works inside Power BI.</p>
-          </div>
-        </div>
+          </div>}
+        </aside>
+        <main className="min-w-0 p-4 sm:p-8">
+          <div className="mb-7 flex items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">Report canvas</h2><p className="mt-1 text-sm text-muted-foreground">{preview?.title}</p></div><span className="shrink-0 rounded border bg-card px-2 py-1 font-mono text-xs text-muted-foreground">16:9</span></div>
         {preview && <TourEditor key={cur} step={preview} index={Math.min(cur, steps.length - 1)} total={steps.length} opacity={opacity}
           appearance={style} backgroundImage={reportImage}
           update={(patch) => update(Math.min(cur, steps.length - 1), patch)}
           onPrev={() => setCur((v) => Math.max(0, v - 1))} onNext={() => setCur((v) => Math.min(steps.length - 1, v + 1))} />}
+        </main>
       </div>
     </div>
   );

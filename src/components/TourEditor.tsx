@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent } from "react";
-import { ArrowUpRight, Move, Scaling, Square, Trash2 } from "lucide-react";
+import { ArrowUpRight, Move, Scaling, Square, Trash2, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TourBox } from "@/components/TourBox";
 import { TourHighlights } from "@/components/TourHighlights";
@@ -45,13 +45,13 @@ export function TourEditor({ step, index, total, opacity, appearance, background
   const selectedExists = selected && (selected.kind === "highlight" ? step.highlights?.[selected.index] : step.arrows?.[selected.index]);
 
   return (
-    <div className="lg:sticky lg:top-6 lg:self-start">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="mr-auto text-sm font-medium">Step {index + 1} preview</span>
+    <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <span className="mr-auto flex items-center gap-2 text-sm font-semibold"><Monitor className="size-4 text-muted-foreground" />Step {index + 1} preview</span>
         <Button variant={drawing === "highlight" ? "default" : "outline"} aria-pressed={drawing === "highlight"}
-          onClick={() => setDrawing(drawing === "highlight" ? null : "highlight")}><Square />Draw red box</Button>
+          size="sm" onClick={() => setDrawing(drawing === "highlight" ? null : "highlight")}><Square />Draw red box</Button>
         <Button variant={drawing === "arrow" ? "default" : "outline"} aria-pressed={drawing === "arrow"}
-          onClick={() => setDrawing(drawing === "arrow" ? null : "arrow")}><ArrowUpRight />Draw arrow</Button>
+          size="sm" onClick={() => setDrawing(drawing === "arrow" ? null : "arrow")}><ArrowUpRight />Draw arrow</Button>
         <Button variant="ghost" size="icon" title="Remove selected drawing" aria-label="Remove selected drawing" disabled={!selectedExists} onClick={() => {
           if (!selected) return;
           if (selected.kind === "highlight") update({ highlights: step.highlights?.filter((_, i) => i !== selected.index) ?? [] });
@@ -60,8 +60,8 @@ export function TourEditor({ step, index, total, opacity, appearance, background
         }}><Trash2 /></Button>
       </div>
       <div ref={canvas} data-drawing={drawing ? "true" : "false"} aria-label="Tour drawing canvas"
-        className="tour-editor-canvas relative h-[520px] touch-none select-none overflow-hidden rounded-lg border"
-        style={backgroundImage ? { backgroundImage: `url(${JSON.stringify(backgroundImage)})`, backgroundSize: "100% 100%", backgroundRepeat: "no-repeat" } : undefined}
+        className="tour-editor-canvas relative aspect-video w-full touch-none select-none overflow-hidden rounded-lg border"
+        style={backgroundImage ? { backgroundImage: `url(${JSON.stringify(backgroundImage)})`, backgroundSize: "contain", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : undefined}
         onPointerDown={(event) => {
           if (!drawing) return;
           const p = point(event);
@@ -122,7 +122,7 @@ export function TourEditor({ step, index, total, opacity, appearance, background
         <TourBox step={step} index={index} total={total} opacity={opacity} appearance={appearance} onPrev={onPrev} onNext={onNext}
           onMoveStart={(event) => startBox(event, "move-step")} onResizeStart={(event) => startBox(event, "resize-step")} />
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Drag on the canvas to draw. Use the handles to move or adjust boxes and arrows.</p>
+      <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground"><span>Power BI report canvas</span><span className="font-mono">16:9</span></div>
     </div>
   );
 }

@@ -34,16 +34,16 @@ export function DescriptionEditor({ index, value, onChange }: {
   return (
     <div>
       <div className="mb-1 flex flex-wrap items-center gap-1">
-        <span className="mr-auto text-xs text-muted-foreground">Description format</span>
-        <Button type="button" variant="outline" size="sm" aria-label={`Step ${index + 1} bullet list`}
+        <span className="mr-auto text-xs font-medium text-muted-foreground">Description</span>
+        <Button type="button" variant="ghost" size="icon" aria-label={`Step ${index + 1} bullet list`}
           title="Bullet list" onMouseDown={(event) => event.preventDefault()} onClick={() => apply("bullets")}>
-          <List />Bullets
+          <List />
         </Button>
-        <Button type="button" variant="outline" size="sm" aria-label={`Step ${index + 1} numbered list`}
+        <Button type="button" variant="ghost" size="icon" aria-label={`Step ${index + 1} numbered list`}
           title="Numbered list" onMouseDown={(event) => event.preventDefault()} onClick={() => apply("numbers")}>
-          <ListOrdered />Numbers
+          <ListOrdered />
         </Button>
-        <Button type="button" variant="outline" size="icon" aria-label={`Step ${index + 1} paragraph`}
+        <Button type="button" variant="ghost" size="icon" aria-label={`Step ${index + 1} paragraph`}
           title="Paragraph" onMouseDown={(event) => event.preventDefault()} onClick={() => apply("paragraph")}>
           <Pilcrow />
         </Button>
@@ -51,7 +51,6 @@ export function DescriptionEditor({ index, value, onChange }: {
       <textarea ref={textarea} aria-label={`Step ${index + 1} text`} rows={4}
         className="w-full rounded-md border bg-background px-3 py-2 text-sm text-foreground"
         value={value} onChange={(event) => onChange(event.target.value)} placeholder="What is this visual about?" />
-      <p className="mt-1 text-xs text-muted-foreground">Select one or more lines, then choose bullets, numbers, or paragraph.</p>
     </div>
   );
 }
