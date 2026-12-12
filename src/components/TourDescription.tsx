@@ -2,7 +2,7 @@ import { clamp, parseDescription } from "@/lib/tour";
 
 export function TourDescription({ text, size = null }: { text: string; size?: number | null }) {
   return (
-    <div className="mt-2 space-y-2 text-sm text-tour-foreground/85" style={size ? { fontSize: clamp(size, 10, 64) } : undefined}>
+    <div className="mt-2 space-y-2 text-sm font-medium text-tour-foreground" style={size ? { fontSize: clamp(size, 10, 64) } : undefined}>
       {parseDescription(text).map((block, index) => {
         if (block.type === "paragraph") {
           return <p key={index} className="whitespace-pre-line">{block.lines.join("\n")}</p>;

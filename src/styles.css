@@ -168,6 +168,13 @@ html:has([data-transparent]) body {
   background: transparent;
 }
 
+.tour-box {
+  font-family: "Segoe UI", "IBM Plex Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  backface-visibility: hidden;
+}
+
 .tour-box .tour-previous,
 .tour-box .tour-next {
   height: auto;

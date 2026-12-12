@@ -33,7 +33,7 @@ export function TourBox({
       style={{ ...colors, backgroundColor: `color-mix(in oklch, var(--tour-background) ${opacity}%, transparent)`, ...(step.frame ? frameStyle(step.frame) : {}) }}
     >
       {onMoveStart && <Button variant="ghost" size="icon" aria-label="Move step box" title="Move step box" className="absolute right-1 top-1 touch-none cursor-move" onPointerDown={onMoveStart}><Move /></Button>}
-      <div className="mb-1 text-xs font-medium uppercase tracking-wider text-tour-foreground/60">
+      <div className="mb-1 text-xs font-medium uppercase tracking-wider text-tour-foreground">
         Step {index + 1} of {total}
       </div>
       <div className="min-h-0 flex-1 overflow-auto break-words">
