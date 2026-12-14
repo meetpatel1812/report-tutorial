@@ -1,8 +1,6 @@
-# Project workspace showcase
-- [x] Add a home page listing report projects and project creation.
-- [x] Add project pages with page creation, renaming, and independent tutorials.
-- [x] Connect the existing editor to each page while preserving shared no-JavaScript tours.
-- [x] Verify project/page creation, tutorial isolation, navigation, and tour links.
-- [x] Clearly label the showcase as session-only, with sample reports and no spreadsheet connection.
-
-Optional follow-up: persistent saving awaits the user’s showcase-saving choice.
+# Google Sheets saving and permanent tutorial links
+- [x] Connect Google Sheets and create Power BI Report Builder.
+- [ ] Store report projects/pages and latest tutorial content on explicit Save.
+- [ ] Add permanent copyable viewer links and no-JavaScript live rendering; retain encoded links.
+- [ ] Allow anyone on the platform to edit this shared app-owned sheet; keep credentials server-only.
+- [ ] Check saving, reload, updated stable links, legacy navigation, and permissions.

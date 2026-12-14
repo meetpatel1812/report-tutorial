@@ -6,6 +6,7 @@ import { DescriptionEditor } from "@/components/DescriptionEditor";
 import { ColorField } from "@/components/ColorField";
 import { Button } from "@/components/ui/button";
 import { Check, Copy, ImagePlus, Layers, Palette, Plus, Share2, Trash2 } from "lucide-react";
+import { permanentTourPath, SPREADSHEET_URL } from '@/lib/sheets';
 
 const positions: { v: Position; l: string }[] = [
   { v: "top-left", l: "Top left" }, { v: "top-right", l: "Top right" },
@@ -18,7 +19,7 @@ const starter: Step[] = [
   { title: "Revenue by month", text: "This chart shows monthly revenue compared with last year.", position: "top-right" },
 ];
 
-export function TutorialBuilder({ initialTour, onChange, projectId, projectName, pageName }: { initialTour?: Tour; onChange?: (tour: Tour) => void; projectId?: string; projectName?: string; pageName?: string }) {
+export function TutorialBuilder({ initialTour, onChange, projectId, projectName, pageName, publicId = null, onSave, saving = false, dirty = false, saveError = null, savedAt = null }: { initialTour?: Tour; onChange?: (tour: Tour) => void; projectId?: string; projectName?: string; pageName?: string; publicId?: string | null; onSave?: () => void; saving?: boolean; dirty?: boolean; saveError?: string | null; savedAt?: string | null }) {
   const [steps, setSteps] = useState<Step[]>(initialTour?.steps ?? starter);
   const [opacity, setOpacity] = useState(initialTour?.opacity ?? 75);
   const [style, setStyle] = useState<TourStyle>(initialTour?.style ?? { ...DEFAULT_TOUR_STYLE });
@@ -33,7 +34,8 @@ export function TutorialBuilder({ initialTour, onChange, projectId, projectName,
 
   useEffect(() => { onChange?.({ steps, opacity, style }); }, [steps, opacity, style, onChange]);
 
-  const link = `${origin}/tour?d=${encodeTour({ steps, opacity, style })}`;
+  const snapshotLink = `${origin}/tour?d=${encodeTour({ steps, opacity, style })}`;
+  const link = projectId ? (publicId ? `${origin}${permanentTourPath(publicId)}` : '') : snapshotLink;
   const update = (i: number, patch: Partial<Step>) =>
     setSteps((s) => s.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const updateStyle = (patch: Partial<TourStyle>) => setStyle((current) => ({ ...current, ...patch }));
@@ -44,10 +46,11 @@ export function TutorialBuilder({ initialTour, onChange, projectId, projectName,
       <header className="flex flex-wrap items-center justify-between gap-4 border-b bg-card px-6 py-4">
         <div className="flex items-center gap-3"><div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground"><Layers className="size-5" /></div><div>
         <h1 className="text-lg font-semibold">{pageName ?? "Report Tour Builder"}</h1>
-        <p className="text-xs text-muted-foreground">{projectName ?? "Power BI"} · Tutorial editor{pageName ? " · Changes kept in this session" : ""}</p>
+        <p className="text-xs text-muted-foreground">{projectName ?? "Power BI"} · Tutorial editor{pageName ? (dirty ? " · Unsaved changes" : " · Saved to Google Sheets") : ""}</p>
         </div></div>
-        <div className="flex gap-2">{projectId ? <Button asChild variant="outline"><Link to="/projects/$projectId" params={{ projectId }}>Back to pages</Link></Button> : <Button asChild variant="outline"><Link to="/">Projects</Link></Button>}<Button onClick={() => setPanel("share")}><Share2 className="size-4" />Share tour</Button></div>
+        <div className="flex flex-wrap gap-2">{projectId ? <Button asChild variant="outline"><Link to="/projects/$projectId" params={{ projectId }}>Back to pages</Link></Button> : <Button asChild variant="outline"><Link to="/">Projects</Link></Button>}{onSave && <Button disabled={!origin || saving} onClick={onSave}>{saving ? 'Saving…' : 'Save to Google Sheets'}</Button>}<Button onClick={() => setPanel("share")}><Share2 className="size-4" />Share tour</Button></div>
       </header>
+      {saveError && <p role="alert" className="border-b px-6 py-3 text-sm text-destructive">{saveError}</p>}
       <div className="grid min-h-[calc(100vh-81px)] lg:grid-cols-[340px_minmax(0,1fr)]">
         <aside className="min-w-0 border-b bg-card lg:border-b-0 lg:border-r">
           <div role="tablist" aria-label="Tour settings" className="flex gap-1 border-b px-3 py-3">
@@ -130,13 +133,15 @@ export function TutorialBuilder({ initialTour, onChange, projectId, projectName,
           </div>
           </>}
           {panel === "share" && <div className="builder-section space-y-4">
-            <div className="text-sm font-semibold">Link for the HTML viewer</div>
+            <div className="text-sm font-semibold">{projectId ? 'Permanent link for the HTML viewer' : 'Link for the HTML viewer'}</div>
+            {projectId && !publicId && <p className="text-sm text-muted-foreground">Save to Google Sheets first to create this page’s permanent link.</p>}
             <textarea aria-label="Tour link" readOnly rows={3} value={link} className="w-full rounded-md border bg-background px-3 py-2 text-xs" />
-            <Button className="w-full"
+            <Button className="w-full" disabled={!link || !origin}
               onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { setCopied(false); } }}>
               {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
               {copied ? "Copied!" : "Copy link"}
             </Button>
+            {projectId && <><p className="text-xs text-muted-foreground">This link stays the same. Save your edits to update what Power BI shows the next time the viewer loads. Next and Previous still work without JavaScript.</p>{savedAt && <p role="status" className="text-xs text-primary">Saved to Google Sheets</p>}<a href={SPREADSHEET_URL} target="_blank" rel="noreferrer" className="block text-xs text-primary underline">Open Power BI Report Builder sheet</a><details><summary className="cursor-pointer text-xs text-muted-foreground">Snapshot link (changes with edits)</summary><textarea aria-label="Snapshot tour link" readOnly rows={3} value={snapshotLink} className="mt-2 w-full rounded-md border bg-background p-2 text-xs" /></details></>}
             <p className="text-xs text-muted-foreground">Publish the app first so the link works inside Power BI.</p>
           </div>}
         </aside>

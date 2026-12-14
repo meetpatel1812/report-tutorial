@@ -7,10 +7,12 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  useLocation,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import { ProjectWorkspace } from "@/components/ProjectWorkspace";
+import { sheetWorkspaceOptions } from '@/lib/sheets.queries';
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -76,6 +78,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async ({ context, location }) => {
+    if (location.pathname !== '/tour') await context.queryClient.ensureQueryData(sheetWorkspaceOptions());
+  },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -123,11 +128,12 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isTour = useLocation({ select: location => location.pathname === '/tour' });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ProjectWorkspace><Outlet /></ProjectWorkspace>
+      {isTour ? <Outlet /> : <ProjectWorkspace><Outlet /></ProjectWorkspace>}
     </QueryClientProvider>
   );
 }

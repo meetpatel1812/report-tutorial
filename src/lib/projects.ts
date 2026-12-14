@@ -1,6 +1,6 @@
 import { DEFAULT_TOUR_STYLE, type Tour } from './tour';
 
-export interface ReportPage { id: string; name: string; tour: Tour }
+export interface ReportPage { id: string; name: string; tour: Tour; publicId?: string }
 export interface ReportProject { id: string; name: string; description: string; pages: ReportPage[] }
 export function newTutorial(pageName: string): Tour {
   return { opacity: 75, style: { ...DEFAULT_TOUR_STYLE }, steps: [

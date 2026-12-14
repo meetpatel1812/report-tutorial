@@ -8,10 +8,10 @@ export const Route = createFileRoute('/projects/$projectId/pages/$pageId')({
 });
 function PageTutorial() {
   const { projectId, pageId } = Route.useParams();
-  const { projects, updateTour } = useWorkspace();
+  const { projects, updateTour, save, saving, dirty, saveError, savedAt } = useWorkspace();
   const project = projects.find(item => item.id === projectId);
   const page = project?.pages.find(item => item.id === pageId);
   const onChange = useCallback((tour: Tour) => updateTour(projectId, pageId, tour), [projectId, pageId, updateTour]);
   if (!project || !page) return <MissingProject />;
-  return <TutorialBuilder key={`${projectId}/${pageId}`} initialTour={page.tour} onChange={onChange} projectId={projectId} projectName={project.name} pageName={page.name} />;
+  return <TutorialBuilder key={`${projectId}/${pageId}`} initialTour={page.tour} onChange={onChange} projectId={projectId} projectName={project.name} pageName={page.name} publicId={page.publicId ?? null} onSave={save} saving={saving} dirty={dirty} saveError={saveError} savedAt={savedAt} />;
 }
