@@ -1,11 +1,8 @@
-# Tour editing
-- [x] Add per-step red highlights and editable box geometry/fonts to encoded links.
-- [x] Add builder drawing, dragging, resizing, and size controls.
-- [x] Verify legacy links and new layouts without JavaScript.
-- [x] Add a temporary uploaded report image to the builder canvas.
-- [x] Add transparent highlight cutouts, drawable arrows, and description formatting.
-- [x] Add customizable font, box, button, and overlay colors with current defaults.
-- [x] Verify encoding, legacy links, builder editing, and no-JavaScript tour rendering.
-- [x] Set a 16:9 preview with unstretched screenshots.
-- [x] Match Previous and Next styling and refresh the builder interface.
-- [x] Verify desktop/mobile editing and no-JavaScript navigation.
+# Project workspace showcase
+- [x] Add a home page listing report projects and project creation.
+- [x] Add project pages with page creation, renaming, and independent tutorials.
+- [x] Connect the existing editor to each page while preserving shared no-JavaScript tours.
+- [x] Verify project/page creation, tutorial isolation, navigation, and tour links.
+- [x] Clearly label the showcase as session-only, with sample reports and no spreadsheet connection.
+
+Optional follow-up: persistent saving awaits the user’s showcase-saving choice.

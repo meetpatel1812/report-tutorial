@@ -33,3 +33,6 @@ use the editor.
 - Render /tour navigation as native anchors with a one-based step search parameter, not client state, so embedded tours work when JavaScript is blocked; keep interactive callbacks only for the builder preview.
 - Store optional per-step geometry and highlights as viewport percentages and fonts as pixels in the encoded tour; share static rendering with the builder so published tours need no JavaScript and legacy links retain default styling.
 - Keep the builder drawing canvas at a fixed aspect ratio with contained, centered report screenshots so uploaded guides are never stretched; retain viewport-relative geometry on the published overlay.
+- Keep project/page workspace state in a React provider above the route outlet for this session-only showcase; do not use browser storage or connect spreadsheets until requested.
+- Keep project and page types plus immutable tutorial updates in src/lib/projects.ts so future persistence can reuse the same report/page relationships.
+- Reuse TutorialBuilder for both standalone and page-specific editing; /tour remains independent of workspace state and uses only its encoded link.
