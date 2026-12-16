@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { FolderOpen, ChevronRight } from 'lucide-react';
-import { demoProjects, updatePageTour, type ReportProject } from '@/lib/projects';
+import { updatePageTour, type ReportProject } from '@/lib/projects';
 import type { Tour } from '@/lib/tour';
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -24,7 +24,7 @@ const WorkspaceContext = createContext<{
 
 export function ProjectWorkspace({ children }: { children: ReactNode }) {
   const { data } = useSuspenseQuery(sheetWorkspaceOptions());
-  const [projects, setProjects] = useState<ReportProject[]>(() => data.length ? data : demoProjects());
+  const [projects, setProjects] = useState<ReportProject[]>(data);
   const [saved, setSaved] = useState(JSON.stringify(data));
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const queryClient = useQueryClient();

@@ -29,7 +29,7 @@ export function TourBox({
   } as CSSProperties : undefined;
   return (
     <div
-      className={`${absolute ? `absolute ${step.frame ? "" : pos[step.position] ?? pos["top-left"]}` : ""} tour-box z-10 flex w-[min(340px,calc(100%-2rem))] flex-col rounded-xl border border-tour-foreground/20 p-4 text-tour-foreground shadow-xl backdrop-blur-sm`}
+      className={`${absolute ? `absolute ${step.frame ? "" : pos[step.position] ?? pos["top-left"]}` : ""} tour-box z-10 flex w-[min(340px,calc(100%-2rem))] flex-col rounded-xl border-2 border-tour-foreground/35 p-4 text-tour-foreground`}
       style={{ ...colors, backgroundColor: `color-mix(in oklch, var(--tour-background) ${opacity}%, transparent)`, ...(step.frame ? frameStyle(step.frame) : {}) }}
     >
       {onMoveStart && <Button variant="ghost" size="icon" aria-label="Move step box" title="Move step box" className="absolute right-1 top-1 touch-none cursor-move" onPointerDown={onMoveStart}><Move /></Button>}

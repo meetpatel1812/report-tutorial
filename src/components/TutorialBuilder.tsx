@@ -15,8 +15,8 @@ const positions: { v: Position; l: string }[] = [
 ];
 
 const starter: Step[] = [
-  { title: "Welcome to the Sales report", text: "Use Next to walk through what each visual shows.", position: "top-left" },
-  { title: "Revenue by month", text: "This chart shows monthly revenue compared with last year.", position: "top-right" },
+  { title: "Welcome to the Sales report", text: "Use Next to walk through what each visual shows.", position: "top-left", titleSize: 22, textSize: 16 },
+  { title: "Revenue by month", text: "This chart shows monthly revenue compared with last year.", position: "top-right", titleSize: 22, textSize: 16 },
 ];
 
 export function TutorialBuilder({ initialTour, onChange, projectId, projectName, pageName, publicId = null, onSave, saving = false, dirty = false, saveError = null, savedAt = null }: { initialTour?: Tour; onChange?: (tour: Tour) => void; projectId?: string; projectName?: string; pageName?: string; publicId?: string | null; onSave?: () => void; saving?: boolean; dirty?: boolean; saveError?: string | null; savedAt?: string | null }) {
@@ -60,7 +60,7 @@ export function TutorialBuilder({ initialTour, onChange, projectId, projectName,
           <div className="builder-section space-y-3">
             <div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Tour steps</h2><span className="text-xs text-muted-foreground">{steps.length} steps</span></div>
             <div className="space-y-1">{steps.map((s, i) => <Button key={i} variant={cur === i ? "secondary" : "ghost"} className="h-auto w-full justify-start gap-3 py-2.5" onClick={() => setCur(i)}><span className="flex size-6 shrink-0 items-center justify-center rounded border border-border text-xs">{i + 1}</span><span className="truncate">{s.title || "Untitled step"}</span></Button>)}</div>
-            <Button variant="outline" className="w-full" onClick={() => { setSteps((s) => [...s, { title: "New step", text: "", position: "top-left" }]); setCur(steps.length); }}><Plus className="size-4" />Add step</Button>
+            <Button variant="outline" className="w-full" onClick={() => { setSteps((s) => [...s, { title: "New step", text: "", position: "top-left", titleSize: 22, textSize: 16 }]); setCur(steps.length); }}><Plus className="size-4" />Add step</Button>
           </div>
           {steps.map((s, i) => cur === i && (
             <div key={i} className="builder-section space-y-3">
